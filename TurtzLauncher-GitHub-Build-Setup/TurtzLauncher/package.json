@@ -1,6 +1,6 @@
 {
   "name": "turtz-launcher",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "description": "Turtz Launcher - Minecraft Java launcher starter for Windows",
   "main": "src/main.js",
   "scripts": {
@@ -44,6 +44,7 @@
     ]
   },
   "dependencies": {
-    "electron-updater": "^6.6.2"
+    "electron-updater": "^6.6.2",
+    "minecraft-launcher-core": "^3.18.2"
   }
 }
