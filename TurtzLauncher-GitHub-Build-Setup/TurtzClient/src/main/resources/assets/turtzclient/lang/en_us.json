@@ -1,0 +1,8 @@
+{
+  "key.categories.turtzclient": "Turtz Client",
+  "key.turtzclient.toggle_hud": "Toggle Turtz HUD",
+  "key.turtzclient.toggle_coordinates": "Toggle coordinates",
+  "key.turtzclient.toggle_keystrokes": "Toggle keystrokes",
+  "key.turtzclient.zoom": "Zoom",
+  "key.turtzclient.toggle_sprint": "Toggle sprint"
+}

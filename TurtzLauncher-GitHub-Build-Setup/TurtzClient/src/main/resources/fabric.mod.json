@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "turtzclient",
+  "version": "${version}",
+  "name": "Turtz Client",
+  "description": "A lightweight client-side HUD and quality-of-life mod for Turtz Launcher.",
+  "authors": ["Turtz"],
+  "contact": {
+    "homepage": "https://github.com/turtz0x/TurtzLauncher",
+    "sources": "https://github.com/turtz0x/TurtzLauncher"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["gg.turtz.client.TurtzClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
