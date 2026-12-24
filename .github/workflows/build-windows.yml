@@ -1,20 +1,26 @@
-
-name: Build Turtz Launcher for Windows
+name: Build and publish Turtz Launcher for Windows
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "TurtzLauncher-GitHub-Build-Setup/TurtzLauncher/**"
+      - ".github/workflows/build-windows.yml"
   push:
-    branches:
-      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Download project
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -23,12 +29,34 @@ jobs:
         run: npm install
         working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
 
-      - name: Build EXE
+      - name: Verify tag matches package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          test "$PACKAGE_VERSION" = "$TAG_VERSION" || {
+            echo "Tag v$TAG_VERSION does not match package.json version $PACKAGE_VERSION"
+            exit 1
+          }
+        working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
+
+      - name: Build installer for testing
+        if: github.event_name != 'push'
         run: npm run dist -- --publish never
         working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
 
-      - name: Upload EXE
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm run publish:win
+        working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload test installer
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
-          name: TurtzLauncher-Windows
+          name: TurtzLauncher-Windows-Test
           path: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher/dist/*.exe
+          if-no-files-found: error

@@ -1,55 +1,51 @@
 # Turtz Launcher — Windows source project
 
-This is an early Electron desktop launcher foundation. It is **not yet a complete Minecraft launcher** and this archive is source code, not an `.exe`.
+Turtz Launcher is an early Windows Minecraft Java launcher built with Electron.
 
-## What currently works
-- Dark Turtz Launcher desktop interface.
-- Live Minecraft Java version catalog from Mojang (releases, snapshots, old beta and old alpha).
-- Version search and type filters.
-- Local offline-profile labels (no Microsoft authentication).
-- Saved instance workspace entries (metadata only).
-- Local client-module settings UI.
-- Modrinth project search for mods, resource packs, shaders and data packs.
-- Automatic update support for packaged builds published through GitHub Releases.
+## Implemented in this branch
 
-## What is not implemented yet
-- Downloading Minecraft game files, Java runtime provisioning and launching the game.
-- Microsoft OAuth / Xbox / Minecraft entitlement authentication.
-- Fabric / Forge / NeoForge / Quilt installer integrations.
-- Installing mods, resource packs, shaders or data packs into instances.
-- Worlds and servers import/export/management.
-- An actual in-game Turtz client mod. The client page currently saves module settings only.
-- Code signing.
+- Mojang Java version catalog (releases, snapshots, beta and alpha).
+- Separate instance folders with isolated game files and saves.
+- Offline username profiles and active-profile selection.
+- Vanilla Minecraft launch/download integration through Minecraft Launcher Core.
+- Modrinth search and one-click download of compatible mods, resource packs and shaders into the selected instance.
+- Ely.by public skin lookup and preview by username.
+- GitHub Releases auto-update support for packaged builds.
 
-Offline profile labels do not bypass authentication on online-mode servers. Freecam and similar features may violate server rules.
+## Important limitations
 
-## Get a Windows `.exe` using GitHub Actions
+- Offline profiles are not Microsoft/Minecraft accounts. They are for single-player or servers explicitly configured for offline mode; they cannot join online-mode servers.
+- Microsoft account sign-in is not implemented.
+- Fabric, Forge and NeoForge instance installation/launch are not yet implemented in this branch. Modrinth compatibility filtering is therefore limited to the selected instance's current loader value.
+- Ely.by skin lookup/preview is implemented, but automatic in-game Ely.by skin rendering is not yet integrated. That requires a compatible skin-loader mod or Authlib integration in the Minecraft instance.
+- The Built-in Client page currently saves module preferences only. The actual Lunar-style in-game HUD, zoom, keystrokes, CPS/FPS, coordinates, crosshair, freelook and other modules require a separate version-compatible Fabric/Forge client mod; they are not active in-game yet.
+- Datapack installation and worlds/servers management are not yet implemented.
+- Java runtime provisioning is not included; Minecraft requires a compatible Java runtime available to the launcher.
+- This project is independent and is not affiliated with Mojang or Microsoft.
 
-You do not need to install Node.js or compile anything on your PC. GitHub's Windows runner will build the installer.
+## Build a Windows installer
 
-1. Create a **new empty GitHub repository** named `TurtzLauncher` (or any name you prefer). Do not initialize it with a README or license.
-2. Extract this ZIP on your PC.
-3. Upload the **contents** of the extracted folder to the root of your new GitHub repository, including the hidden `.github` folder. Commit the files to the `main` branch.
-4. In GitHub, open the repository's **Actions** tab and make sure Actions are enabled.
-5. Open the repository's **Releases** or **Tags** page and create/push a tag named `v0.1.0` pointing to the `main` branch commit. This starts the Windows build automatically.
-6. Open **Actions**, select the running/finished **Build Turtz Launcher for Windows** workflow, and wait for it to finish.
-7. Download `Turtz-Launcher-Windows-Installer` from the workflow run's **Artifacts** section. The `.exe` is also published in the GitHub Release.
+GitHub Actions builds the installer on a Windows runner.
 
-The workflow checks that the tag version matches `package.json` and automatically configures the publisher to your repository. It uses GitHub's temporary `GITHUB_TOKEN`; you do not need to create or share a personal access token.
+1. Merge the launcher changes into `main`.
+2. Open the repository's **Actions** tab and make sure Actions are enabled.
+3. Push a version tag matching `package.json`, for example `v0.3.0`.
+4. The workflow builds the Windows NSIS installer and publishes it, along with `latest.yml`, as a GitHub Release.
+5. Download the installer from the repository's **Releases** page.
 
-### Publishing later updates
-Change the `version` in `package.json` (for example, `0.1.1`), commit and push the change, then create a matching tag such as `v0.1.1`. The Windows installer is built and published as a new GitHub Release. Installed builds can check GitHub Releases and download updates in the background.
+The workflow uses the built-in GitHub Actions token with `contents: write`. Do not create or share a personal access token.
 
-## Run from source (optional)
-Install Node.js LTS, open PowerShell in this folder, then run:
+## Automatic updates
+
+Installed builds check GitHub Releases in the background. To publish an update, increment the `version` in `package.json`, commit the change, then push a matching tag such as `v0.3.1`. The release must contain the installer and `latest.yml` for electron-updater.
+
+## Run from source
+
+Install Node.js 20 or later, open PowerShell in this folder, then run:
 
 ```powershell
 npm install
 npm start
 ```
 
-## Technical notes
-- Electron main process owns filesystem and network requests.
-- `preload.js` exposes a narrow IPC bridge.
-- Mojang version manifest: https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
-- Modrinth API: https://docs.modrinth.com/
+The first game launch downloads Minecraft files and requires an internet connection.
