@@ -127,6 +127,7 @@ app.whenReady().then(() => {
     launcher.on("debug", line => sendGameLog(line));
     launcher.on("data", line => { sendGameLog(line); send("game:status", { state: "running", message: "Minecraft is running." }); });
     launcher.on("progress", progress => send("game:status", { state: "downloading", message: "Downloading game files…", progress }));
+    launcher.on("download-status", progress => send("game:status", { state: "downloading", message: "Downloading Minecraft files…", progress }));
     launcher.on("close", code => {
       activeGames.delete(instance.id);
       send("game:status", { state: "closed", message: "Minecraft closed (code " + code + ")." });
@@ -152,6 +153,7 @@ app.whenReady().then(() => {
     const type = String(input.type || "mod");
     const folders = { mod: "mods", resourcepack: "resourcepacks", shader: "shaderpacks" };
     if (!folders[type]) throw new Error("This project type cannot be installed automatically yet.");
+    if (type === "mod" && instance.loader === "Vanilla") throw new Error("Mods need Fabric, Forge or NeoForge. Loader installation is the next launcher milestone; resource packs and shaders can already be installed.");
     const loaders = instance.loader === "Vanilla" ? [] : [instance.loader.toLowerCase()];
     const params = new URLSearchParams();
     params.set("game_versions", JSON.stringify([instance.version]));
