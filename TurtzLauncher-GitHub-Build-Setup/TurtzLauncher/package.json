@@ -1,6 +1,6 @@
 {
   "name": "turtz-launcher",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turtz Launcher - Minecraft Java launcher starter for Windows",
   "main": "src/main.js",
   "scripts": {
