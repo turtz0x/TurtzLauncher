@@ -16,7 +16,7 @@ Turtz Launcher is an early Windows Minecraft Java launcher built with Electron.
 
 - Offline profiles are not Microsoft/Minecraft accounts. They are for single-player or servers explicitly configured for offline mode; they cannot join online-mode servers.
 - Microsoft account sign-in is not implemented.
-- Fabric client installation is supported for new instances (requires Java on PATH). Forge and NeoForge installation are not yet implemented.
+- Vanilla, Fabric, Forge and NeoForge client instance setup is available. Fabric, Forge and NeoForge installers require Java on PATH; installer compatibility varies by Minecraft version.
 - Ely.by skin lookup/preview is implemented, but automatic in-game Ely.by skin rendering is not yet integrated. That requires a compatible skin-loader mod or Authlib integration in the Minecraft instance.
 - The Built-in Client page currently saves module preferences only. The actual Lunar-style in-game HUD, zoom, keystrokes, CPS/FPS, coordinates, crosshair, freelook and other modules require a separate version-compatible Fabric/Forge client mod; they are not active in-game yet.
 - Datapack installation and worlds/servers management are not yet implemented.
@@ -29,7 +29,7 @@ GitHub Actions builds the installer on a Windows runner.
 
 1. Merge the launcher changes into `main`.
 2. Open the repository's **Actions** tab and make sure Actions are enabled.
-3. Push a version tag matching `package.json`, for example `v0.3.0`.
+3. Push a version tag matching `package.json`, for example `v0.3.2`.
 4. The workflow builds the Windows NSIS installer and publishes it, along with `latest.yml`, as a GitHub Release.
 5. Download the installer from the repository's **Releases** page.
 
@@ -37,7 +37,7 @@ The workflow uses the built-in GitHub Actions token with `contents: write`. Do n
 
 ## Automatic updates
 
-Installed builds check GitHub Releases in the background. To publish an update, increment the `version` in `package.json`, commit the change, then push a matching tag such as `v0.3.1`. The release must contain the installer and `latest.yml` for electron-updater.
+Installed builds check GitHub Releases in the background. To publish an update, increment the `version` in `package.json`, commit the change, then push a matching tag such as `v0.3.2`. The release must contain the installer and `latest.yml` for electron-updater.
 
 ## Run from source
 
