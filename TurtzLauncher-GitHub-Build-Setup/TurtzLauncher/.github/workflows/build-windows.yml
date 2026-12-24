@@ -1,0 +1,36 @@
+
+name: Build Turtz Launcher for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+        working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
+
+      - name: Build Windows EXE
+        run: npm run dist
+        working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurtzLauncher-Windows-EXE
+          path: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher/dist/*.exe
