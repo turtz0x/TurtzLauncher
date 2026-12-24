@@ -72,12 +72,14 @@ public final class TurtzClient implements ClientModInitializer {
     private static void renderHud(MinecraftClient client, net.minecraft.client.gui.DrawContext context) {
         if (!hudEnabled || client.player == null || client.options.hudHidden) return;
         int x = 8, y = 8, line = 11;
-        context.fill(4, 4, 190, coordinatesEnabled ? 82 : 49, 0x88090D18);
+        context.fill(4, 4, 190, coordinatesEnabled ? 93 : 60, 0x88090D18);
         context.drawTextWithShadow(client.textRenderer, Text.literal("TURTZ CLIENT").formatted(Formatting.AQUA, Formatting.BOLD), x, y, 0xFFFFFF);
         y += line;
         context.drawTextWithShadow(client.textRenderer, "FPS: " + client.getCurrentFps(), x, y, 0xFFFFFF);
         y += line;
         context.drawTextWithShadow(client.textRenderer, "Time: " + LocalTime.now().format(CLOCK), x, y, 0xFFFFFF);
+        y += line;
+        context.drawTextWithShadow(client.textRenderer, "CPS: " + leftClicks.size() + " | " + rightClicks.size(), x, y, 0xFF9FE7D2);
         y += line;
         if (coordinatesEnabled) {
             context.drawTextWithShadow(client.textRenderer, String.format("XYZ: %.1f / %.1f / %.1f", client.player.getX(), client.player.getY(), client.player.getZ()), x, y, 0xFFFFFF);
