@@ -128,7 +128,7 @@ app.whenReady().then(() => {
       const metadataResponse = await fetch(metadataUrl);
       if (!metadataResponse.ok) throw new Error(loader + " version metadata could not be downloaded.");
       const xml = await metadataResponse.text();
-      const allVersions = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(match => match[1]);
+      const allVersions = [...xml.matchAll(/<version>([^<]+)<\/version>/g)].map(match => match[1]);
       const mcParts = version.split(".");
       const neoPrefix = mcParts.length >= 3 ? mcParts[1] + "." + mcParts[2] : mcParts.slice(1).join(".");
       const candidates = allVersions.filter(item => forge
