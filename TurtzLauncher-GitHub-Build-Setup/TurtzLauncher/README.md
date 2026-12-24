@@ -16,7 +16,7 @@ Turtz Launcher is an early Windows Minecraft Java launcher built with Electron.
 
 - Offline profiles are not Microsoft/Minecraft accounts. They are for single-player or servers explicitly configured for offline mode; they cannot join online-mode servers.
 - Microsoft account sign-in is not implemented.
-- Fabric, Forge and NeoForge instance installation/launch are not yet implemented in this branch. Modrinth compatibility filtering is therefore limited to the selected instance's current loader value.
+- Fabric client installation is supported for new instances (requires Java on PATH). Forge and NeoForge installation are not yet implemented.
 - Ely.by skin lookup/preview is implemented, but automatic in-game Ely.by skin rendering is not yet integrated. That requires a compatible skin-loader mod or Authlib integration in the Minecraft instance.
 - The Built-in Client page currently saves module preferences only. The actual Lunar-style in-game HUD, zoom, keystrokes, CPS/FPS, coordinates, crosshair, freelook and other modules require a separate version-compatible Fabric/Forge client mod; they are not active in-game yet.
 - Datapack installation and worlds/servers management are not yet implemented.
