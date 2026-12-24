@@ -24,7 +24,7 @@ jobs:
         working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
 
       - name: Build EXE
-        run: npm run dist
+        run: npm run dist -- --publish never
         working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
 
       - name: Upload EXE
