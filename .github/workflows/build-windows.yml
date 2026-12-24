@@ -41,6 +41,11 @@ jobs:
           }
         working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
 
+      - name: Check JavaScript syntax
+        run: node --check src/main.js && node --check src/renderer.js && node --check src/preload.js
+        shell: bash
+        working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
+
       - name: Build installer for testing
         if: github.event_name != 'push'
         run: npm run dist -- --publish never
