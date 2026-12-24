@@ -33,7 +33,7 @@ public final class TurtzClient implements ClientModInitializer {
     }
 
     private static KeyBinding register(String translationKey, int keyCode) {
-        return KeyBindingHelper.registerKeyBinding(new KeyBinding(translationKey, InputUtil.Type.KEYSYM, keyCode, KeyBinding.Category.MISC));
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(translationKey, InputUtil.Type.KEYSYM, keyCode, "key.categories.misc"));
     }
 
     private static void tick(MinecraftClient client) {
