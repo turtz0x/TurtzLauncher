@@ -12,6 +12,8 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
 import java.time.LocalTime;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.time.format.DateTimeFormatter;
 
 public final class TurtzClient implements ClientModInitializer {
@@ -20,6 +22,9 @@ public final class TurtzClient implements ClientModInitializer {
     private static boolean hudEnabled = true, coordinatesEnabled = true, keystrokesEnabled = true;
     private static boolean sprintEnabled, zooming;
     private static double previousFov = 70;
+    private static final Deque<Long> leftClicks = new ArrayDeque<>();
+    private static final Deque<Long> rightClicks = new ArrayDeque<>();
+    private static boolean leftWasDown, rightWasDown;
 
     @Override
     public void onInitializeClient() {
@@ -51,6 +56,17 @@ public final class TurtzClient implements ClientModInitializer {
             zooming = false;
         }
         if (client.player != null && sprintEnabled && client.options.forwardKey.isPressed()) client.player.setSprinting(true);
+        if (client.getWindow() != null) {
+            boolean leftDown = GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS;
+            boolean rightDown = GLFW.glfwGetMouseButton(client.getWindow().getHandle(), GLFW.GLFW_MOUSE_BUTTON_2) == GLFW.GLFW_PRESS;
+            long now = System.currentTimeMillis();
+            if (leftDown && !leftWasDown) leftClicks.addLast(now);
+            if (rightDown && !rightWasDown) rightClicks.addLast(now);
+            leftWasDown = leftDown;
+            rightWasDown = rightDown;
+            trimClicks(leftClicks, now);
+            trimClicks(rightClicks, now);
+        }
     }
 
     private static void renderHud(MinecraftClient client, net.minecraft.client.gui.DrawContext context) {
@@ -84,6 +100,10 @@ public final class TurtzClient implements ClientModInitializer {
         int color = binding.isPressed() ? 0xFF55DDAA : 0xFFEEEEEE;
         context.fill(x - 2, y - 2, x + (label.length() > 1 ? 32 : 16), y + 12, binding.isPressed() ? 0xAA174D42 : 0xAA252B38);
         context.drawTextWithShadow(client.textRenderer, label, x, y, color);
+    }
+
+    private static void trimClicks(Deque<Long> clicks, long now) {
+        while (!clicks.isEmpty() && now - clicks.peekFirst() > 1000) clicks.removeFirst();
     }
 
     private static String direction(float yaw) {
