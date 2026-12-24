@@ -82,11 +82,12 @@ function renderInstances(){
 async function createInstance(versionOverride){
  const name=versionOverride?"Minecraft "+versionOverride:$("newInstanceName").value.trim();
  const version=versionOverride||$("newInstanceVersion").value;
+ const loader=$("newInstanceLoader").value;
  if(!name){alert("Enter an instance name.");return;}
  try{
-  const instance=await window.turtz.createInstance({name,version});
+  const instance=await window.turtz.createInstance({name,version,loader});
   state.instances.push(instance);await save();renderInstances();$("newInstanceName").value="";
-  $("gameStatus").textContent="Created "+instance.name+". Select it and press Play.";
+  $("gameStatus").textContent="Created "+instance.name+" ("+instance.loader+"). Select it and press Play.";
  }catch(e){alert("Could not create instance: "+e.message);}
 }
 $("createInstance").onclick=()=>createInstance();
