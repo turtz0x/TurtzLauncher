@@ -6,6 +6,7 @@ on:
     paths:
       - "TurtzLauncher-GitHub-Build-Setup/TurtzLauncher/**"
       - ".github/workflows/build-windows.yml"
+      - "TurtzLauncher-GitHub-Build-Setup/TurtzClient/**"
   push:
     tags:
       - "v*"
@@ -28,6 +29,29 @@ jobs:
       - name: Install dependencies
         run: npm install
         working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzLauncher
+
+      - name: Set up Java 21 for Turtz Client
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.12"
+
+      - name: Build Turtz in-game client mod
+        run: gradle build
+        working-directory: TurtzLauncher-GitHub-Build-Setup/TurtzClient
+
+      - name: Upload Turtz Client mod
+        if: github.event_name != 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: TurtzClient-Minecraft-1.21.1
+          path: TurtzLauncher-GitHub-Build-Setup/TurtzClient/build/libs/turtz-client-0.1.0.jar
+          if-no-files-found: error
 
       - name: Verify tag matches package version
         if: startsWith(github.ref, 'refs/tags/v')
