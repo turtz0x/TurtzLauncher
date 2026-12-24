@@ -4,6 +4,7 @@ const { Client } = require("minecraft-launcher-core");
 const path = require("node:path");
 const fs = require("node:fs/promises");
 const crypto = require("node:crypto");
+const { spawn } = require("node:child_process");
 
 const dataDir = () => path.join(app.getPath("userData"), "turtz");
 const stateFile = () => path.join(dataDir(), "state.json");
@@ -88,12 +89,38 @@ app.whenReady().then(() => {
   ipcMain.handle("instances:create", async (_e, input) => {
     const name = safePart(input.name);
     const version = String(input.version || "").trim();
+    const loader = String(input.loader || "Vanilla");
+    if (!["Vanilla", "Fabric"].includes(loader)) throw new Error("Unsupported loader.");
     if (!version || version.length > 40) throw new Error("Choose a valid Minecraft version.");
     const id = crypto.randomUUID();
     const dir = path.join(gameRoot(), "instances", id);
     await fs.mkdir(dir, { recursive: true });
     const state = await readState();
-    const instance = { id, name, version, loader: "Vanilla", directory: dir, createdAt: new Date().toISOString() };
+    let launchVersionId = version;
+    if (loader === "Fabric") {
+      const installerList = await requestJson("https://meta.fabricmc.net/v2/versions/installer");
+      const installer = installerList.find(item => item.stable) || installerList[0];
+      const loaderList = await requestJson("https://meta.fabricmc.net/v2/versions/loader/" + encodeURIComponent(version));
+      if (!installer || !loaderList.length) throw new Error("Fabric is not available for Minecraft " + version + ".");
+      const fabricLoader = loaderList[0].loader.version;
+      const cache = path.join(dataDir(), "cache");
+      await fs.mkdir(cache, { recursive: true });
+      const installerPath = path.join(cache, "fabric-installer-" + installer.version + ".jar");
+      try { await fs.access(installerPath); } catch {
+        const download = await fetch(installer.url);
+        if (!download.ok) throw new Error("Could not download Fabric installer.");
+        await fs.writeFile(installerPath, Buffer.from(await download.arrayBuffer()));
+      }
+      await new Promise((resolve, reject) => {
+        const child = spawn("java", ["-jar", installerPath, "client", "-dir", dir, "-mcversion", version, "-loader", fabricLoader, "-noprofile"], { windowsHide: true });
+        let stderr = "";
+        child.stderr.on("data", chunk => { stderr += chunk.toString(); });
+        child.on("error", err => reject(new Error("Java is required to install Fabric. Install Java and add it to PATH. " + err.message)));
+        child.on("close", code => code === 0 ? resolve() : reject(new Error("Fabric installation failed: " + stderr.slice(-1200))));
+      });
+      launchVersionId = "fabric-loader-" + fabricLoader + "-" + version;
+    }
+    const instance = { id, name, version, loader, launchVersionId, directory: dir, createdAt: new Date().toISOString() };
     state.instances.push(instance);
     await writeState(state);
     return instance;
@@ -121,7 +148,7 @@ app.whenReady().then(() => {
     const options = {
       authorization,
       root: instance.directory,
-      version: { number: instance.version, type: "release" },
+      version: { number: instance.launchVersionId || instance.version, type: "release" },
       memory: { max: ram + "G", min: "1G" }
     };
     launcher.on("debug", line => sendGameLog(line));
