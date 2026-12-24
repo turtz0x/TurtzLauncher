@@ -33,7 +33,10 @@ function send(channel, payload) {
 }
 function safePart(value) {
   const part = String(value || "").trim();
-  if (!part || part === "." || part === ".." || /[<>:"/\\|?*\x00-\x1f]/.test(part)) throw new Error("Invalid name.");
+  const forbidden = ["<", ">", ":", '"', "/", "\\", "|", "?", "*"];
+  if (!part || part === "." || part === ".." || forbidden.some(ch => part.includes(ch)) || [...part].some(ch => ch.charCodeAt(0) < 32)) {
+    throw new Error("Invalid name.");
+  }
   return part.slice(0, 48);
 }
 function offlineUuid(name) {
