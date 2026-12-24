@@ -90,7 +90,7 @@ app.whenReady().then(() => {
     const name = safePart(input.name);
     const version = String(input.version || "").trim();
     const loader = String(input.loader || "Vanilla");
-    if (!["Vanilla", "Fabric"].includes(loader)) throw new Error("Unsupported loader.");
+    if (!["Vanilla", "Fabric", "Forge", "NeoForge"].includes(loader)) throw new Error("Unsupported loader.");
     if (!version || version.length > 40) throw new Error("Choose a valid Minecraft version.");
     const id = crypto.randomUUID();
     const dir = path.join(gameRoot(), "instances", id);
@@ -119,6 +119,50 @@ app.whenReady().then(() => {
         child.on("close", code => code === 0 ? resolve() : reject(new Error("Fabric installation failed: " + stderr.slice(-1200))));
       });
       launchVersionId = "fabric-loader-" + fabricLoader + "-" + version;
+    }
+    if (loader === "Forge" || loader === "NeoForge") {
+      const forge = loader === "Forge";
+      const metadataUrl = forge
+        ? "https://maven.minecraftforge.net/net/minecraftforge/forge/maven-metadata.xml"
+        : "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml";
+      const metadataResponse = await fetch(metadataUrl);
+      if (!metadataResponse.ok) throw new Error(loader + " version metadata could not be downloaded.");
+      const xml = await metadataResponse.text();
+      const allVersions = [...xml.matchAll(/<version>([^<]+)<\\/version>/g)].map(match => match[1]);
+      const mcParts = version.split(".");
+      const neoPrefix = mcParts.length >= 3 ? mcParts[1] + "." + mcParts[2] : mcParts.slice(1).join(".");
+      const candidates = allVersions.filter(item => forge
+        ? item.startsWith(version + "-") && !/beta|alpha|rc/i.test(item)
+        : item.startsWith(neoPrefix + ".") && !/beta|alpha|rc/i.test(item));
+      const loaderVersion = candidates[candidates.length - 1];
+      if (!loaderVersion) throw new Error(loader + " does not publish a compatible installer for Minecraft " + version + ".");
+      const artifact = forge ? "forge-" + loaderVersion : "neoforge-" + loaderVersion;
+      const base = forge ? "https://maven.minecraftforge.net/net/minecraftforge/forge/" : "https://maven.neoforged.net/releases/net/neoforged/neoforge/";
+      const installerUrl = base + loaderVersion + "/" + artifact + "-installer.jar";
+      const cache = path.join(dataDir(), "cache");
+      await fs.mkdir(cache, { recursive: true });
+      const installerPath = path.join(cache, artifact + "-installer.jar");
+      try { await fs.access(installerPath); } catch {
+        const download = await fetch(installerUrl);
+        if (!download.ok) throw new Error(loader + " installer download failed (" + download.status + ").");
+        const bytes = Buffer.from(await download.arrayBuffer());
+        if (bytes.length < 100000 || bytes.length > 250 * 1024 * 1024) throw new Error(loader + " installer download was invalid.");
+        await fs.writeFile(installerPath, bytes);
+      }
+      await new Promise((resolve, reject) => {
+        const child = spawn("java", ["-jar", installerPath, "--installClient", dir], { windowsHide: true });
+        let output = "";
+        child.stdout.on("data", chunk => { output += chunk.toString(); });
+        child.stderr.on("data", chunk => { output += chunk.toString(); });
+        child.on("error", err => reject(new Error("Java is required to install " + loader + ". Install Java and add it to PATH. " + err.message)));
+        child.on("close", code => code === 0 ? resolve() : reject(new Error(loader + " installation failed: " + output.slice(-1600))));
+      });
+      const versionRoot = path.join(dir, "versions");
+      const installed = await fs.readdir(versionRoot, { withFileTypes: true }).catch(() => []);
+      const marker = forge ? "-forge-" : "-neoforge-";
+      const profile = installed.find(item => item.isDirectory() && item.name.includes(marker + loaderVersion));
+      if (!profile) throw new Error(loader + " installer finished but its game profile could not be found.");
+      launchVersionId = profile.name;
     }
     const instance = { id, name, version, loader, launchVersionId, directory: dir, createdAt: new Date().toISOString() };
     state.instances.push(instance);
