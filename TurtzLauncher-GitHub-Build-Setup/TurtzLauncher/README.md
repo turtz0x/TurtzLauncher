@@ -18,7 +18,7 @@ Turtz Launcher is an early Windows Minecraft Java launcher built with Electron.
 - Microsoft account sign-in is not implemented.
 - Vanilla, Fabric, Forge and NeoForge client instance setup is available. Fabric, Forge and NeoForge installers require Java on PATH; installer compatibility varies by Minecraft version.
 - Ely.by skin lookup/preview is implemented, but automatic in-game Ely.by skin rendering is not yet integrated. That requires a compatible skin-loader mod or Authlib integration in the Minecraft instance.
-- The Built-in Client page currently saves module preferences only. The actual Lunar-style in-game HUD, zoom, keystrokes, CPS/FPS, coordinates, crosshair, freelook and other modules require a separate version-compatible Fabric/Forge client mod; they are not active in-game yet.
+- The first playable Turtz Client mod is being built as a separate Fabric project for Minecraft 1.21.1. Its initial HUD includes FPS, clock, coordinates, direction and keystrokes, plus zoom and toggle sprint. More modules and automatic launcher integration are still in development; the launcher page's module switches are not all connected to in-game behavior yet.
 - Datapack installation and worlds/servers management are not yet implemented.
 - Java runtime provisioning is not included; Minecraft requires a compatible Java runtime available to the launcher.
 - This project is independent and is not affiliated with Mojang or Microsoft.
